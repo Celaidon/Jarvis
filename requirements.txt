@@ -1,0 +1,8 @@
+openai
+faster-whisper
+SpeechRecognition
+sounddevice
+soundfile
+python-dotenv
+pyautogui
+pywin32
