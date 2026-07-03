@@ -13,7 +13,8 @@ in one of these formats:
 {"action": "google_search", "query": "<query>"}
 {"action": "chatgpt_search", "query": "<query>"}
 {"action": "youtube_search", "query": "<query>"}
-{"action": "unknown"}
+{"action": "spotify_search", "query": "<query>"}
+{"action": "unknown"}{"action": "exit"}
 """
 
 

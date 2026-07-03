@@ -1,5 +1,5 @@
 from actions.apps import open_app
-from actions.browser import google_search, chatgpt_search, youtube_search
+from actions.browser import google_search, chatgpt_search, youtube_search, spotify_search
 
 
 def execute(intent: dict) -> str:
@@ -13,5 +13,9 @@ def execute(intent: dict) -> str:
         return chatgpt_search(intent.get("query", ""))
     elif action == "youtube_search":
         return youtube_search(intent.get("query", ""))
+    elif action == "spotify_search":
+        return spotify_search(intent.get("query", ""))
+    elif action == "exit":
+        return "exit"
     else:
         return "Sorry, I didn't understand that command."

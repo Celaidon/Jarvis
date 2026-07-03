@@ -2,14 +2,15 @@
 import numpy as np
 import sounddevice as sd
 import soundfile as sf
+import noisereduce as nr
 from faster_whisper import WhisperModel
 
-_model = WhisperModel("small.en", device="cpu", compute_type="int8")
+_model = WhisperModel("large-v3", device="cpu", compute_type="int8")
 
 SAMPLE_RATE = 16000
-SILENCE_THRESHOLD = 0.003
-SILENCE_DURATION = 0.6  # seconds of silence to stop recording
-MAX_DURATION = 10  # seconds, safety cap
+SILENCE_THRESHOLD = 0.007
+SILENCE_DURATION = 0.6
+MAX_DURATION = 10
 
 
 def _record() -> np.ndarray:
@@ -34,20 +35,20 @@ def _record() -> np.ndarray:
                 if silent_count >= silence_blocks_needed:
                     break
 
-    if len(chunks) < 3:  # require at least ~0.3s of actual audio
+    if len(chunks) < 3:
         return np.zeros((0,), dtype="float32")
     return np.concatenate(chunks).flatten()
 
 
 def listen_and_transcribe() -> str:
-    """Records from mic until silence, returns transcribed text."""
     audio = _record()
     if audio.size == 0:
         return ""
-
-    # Skip near-silent clips entirely — avoids Whisper hallucinating text
-    if np.abs(audio).max() < 0.006:
+    if np.abs(audio).max() < 0.015:
         return ""
+
+    # Noise cancellation
+    audio = nr.reduce_noise(y=audio, sr=SAMPLE_RATE)
 
     wav_path = "_temp.wav"
     sf.write(wav_path, audio, SAMPLE_RATE)
